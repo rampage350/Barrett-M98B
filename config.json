@@ -1,0 +1,496 @@
+{
+  "ammoCaliber": "Caliber86x70",
+  "caliberDisplayName": "",
+  "ammoTpls": [
+    "5fc275cf85fd526b824a571a",
+    "5fc382a9d724d907e2077dab",
+    "5fc382b6d6fa9c00c571bbc3",
+    "5fc382c1016cce60e8341b20"
+  ],
+  "addToTraders": true,
+  "weapons": [
+    "6a2b0e5b7d2f4a9031c8e500"
+  ],
+  "magazines": [
+    "6a2b0e5b7d2f4a9031c8e5a1",
+    "6a2b0e5b7d2f4a9031c8e5a2"
+  ],
+  "magazineCapacity": {
+    "6a2b0e5b7d2f4a9031c8e5a1": 10,
+    "6a2b0e5b7d2f4a9031c8e5a2": 20
+  },
+  "weaponWidth": 6,
+  "weaponHeight": 1,
+  "magazineExtraSizeDown": 0,
+  "ergonomics": 45,
+  "muzzleVelocity": 0,
+  "effectiveDistance": 1000,
+  "disableFolding": true,
+  "removeSlots": [
+    "mod_barrel",
+    "mod_stock",
+    "mod_pistol_grip",
+    "mod_mount"
+  ],
+  "muzzle": {
+    "enabled": true,
+    "slotName": "mod_muzzle",
+    "calibers": [
+      "Caliber86x70",
+      "Caliber338LapuaMag"
+    ],
+    "extraItems": [
+      "6a2b0e5b7d2f4a9031c8e508"
+    ],
+    "excludeItems": [],
+    "excludeNameContains": [
+      "_762x39",
+      "_545x39",
+      "_556x45",
+      "_9x39",
+      "_9x19",
+      "_9x18",
+      "_9x21",
+      "_57x28",
+      "_46x30",
+      "_366tkm",
+      "_1143x23",
+      "_12g",
+      "_22lr",
+      "_68x51",
+      "_65x35",
+      "_762x51",
+      "_762x54",
+      "_308",
+      "_127x99",
+      "_50bmg"
+    ],
+    "onlyItems": [
+      "5b86a0e586f7745b600ccb23",
+      "5c4eecc32e221602b412b440",
+      "5e01ea19e9dc277128008c0b",
+      "62811fa609427b40ab14e765",
+      "673f0a38259f5945d70e43a6",
+      "673f0a9370a3ddcf0d0ee0b8",
+      "673f0b36536d64240f01acd6",
+      "63877c99e785640d436458ea"
+    ]
+  },
+  "extraSlots": {
+    "enabled": true,
+    "sourceWeapons": [
+      "5447a9cd4bdc2dbd208b4567",
+      "5bb2475ed4351e00853264e3"
+    ],
+    "slots": [
+      {
+        "name": "mod_sight_front",
+        "fromSlots": [
+          "mod_sight_front"
+        ],
+        "categories": [],
+        "extraItems": [],
+        "excludeItems": []
+      },
+      {
+        "name": "mod_sight_rear",
+        "fromSlots": [
+          "mod_sight_rear"
+        ],
+        "categories": [],
+        "extraItems": [],
+        "excludeItems": [],
+        "excludeNames": [
+          "carry handle"
+        ],
+        "excludeNameContains": [
+          "carry_handle",
+          "carry_hande",
+          "carryhandle"
+        ]
+      },
+      {
+        "name": "mod_mount_001",
+        "onlyItems": [
+          "6a2b0e5b7d2f4a9031c8e5b2"
+        ]
+      },
+      {
+        "name": "mod_mount_002",
+        "onlyItems": [
+          "671126b049e181972e0681fa"
+        ]
+      },
+      {
+        "name": "mod_tactical_000",
+        "fromSlots": [
+          "mod_tactical",
+          "mod_tactical_000",
+          "mod_tactical_001",
+          "mod_tactical_002"
+        ],
+        "categories": [
+          "Flashlight",
+          "TacticalCombo"
+        ],
+        "extraItems": [],
+        "excludeItems": []
+      },
+      {
+        "name": "mod_tactical_001",
+        "fromSlots": [
+          "mod_tactical",
+          "mod_tactical_000",
+          "mod_tactical_001",
+          "mod_tactical_002"
+        ],
+        "categories": [
+          "Flashlight",
+          "TacticalCombo"
+        ],
+        "extraItems": [],
+        "excludeItems": []
+      },
+      {
+        "name": "mod_tactical_002",
+        "fromSlots": [
+          "mod_tactical",
+          "mod_tactical_000",
+          "mod_tactical_001",
+          "mod_tactical_002"
+        ],
+        "categories": [
+          "Flashlight",
+          "TacticalCombo"
+        ],
+        "extraItems": [],
+        "excludeItems": []
+      },
+      {
+        "name": "mod_stock",
+        "onlyItems": [
+          "6a2b0e5b7d2f4a9031c8e503",
+          "58ac1bf086f77420ed183f9f",
+          "5b099bf25acfc4001637e683",
+          "66ffbfb1a73a7bce3d0b45a8"
+        ],
+        "findNames": [
+          "Z-M LR-300 Stock Adapter"
+        ]
+      },
+      {
+        "name": "mod_ghillie",
+        "onlyItems": [
+          "6a2b0e5b7d2f4a9031c8e501",
+          "6a2b0e5b7d2f4a9031c8e504",
+          "6a2b0e5b7d2f4a9031c8e505"
+        ]
+      },
+      {
+        "name": "mod_ghillie_scope",
+        "onlyItems": [
+          "6a2b0e5b7d2f4a9031c8e502",
+          "6a2b0e5b7d2f4a9031c8e506",
+          "6a2b0e5b7d2f4a9031c8e507"
+        ]
+      }
+    ],
+    "itemSlotFilters": [
+      {
+        "item": "6a2b0e5b7d2f4a9031c8e5b2",
+        "slot": "mod_foregrip",
+        "onlyItems": [
+          "558032614bdc2de7118b4585",
+          "5c1cd46f2e22164bef5cfedb",
+          "5f6340d3ca442212f4047eb2",
+          "5c87ca002e221600114cb150",
+          "5c1bc4812e22164bef5cfde7",
+          "5c1bc5612e221602b5429350",
+          "5c1bc5af2e221602b412949b",
+          "5c1bc5fb2e221602b1779b32",
+          "5c1bc7432e221602b412949d",
+          "5c1bc7752e221602b1779b34"
+        ]
+      }
+    ]
+  },
+  "rifleBasePrice": 200000,
+  "tierMultipliers": {
+    "1": 1.5,
+    "2": 1.2,
+    "3": 1.0,
+    "4": 0.75
+  },
+  "traderMultipliers": {},
+  "excludeTraderIds": [
+    "579dc571d53a0658a154fbec"
+  ],
+  "magazinePrices": {
+    "6a2b0e5b7d2f4a9031c8e5a1": 799,
+    "6a2b0e5b7d2f4a9031c8e5a2": 1400
+  },
+  "ammoPrices": {},
+  "chips": [
+    "6a2b0e5b7d2f4a9031c8e503",
+    "6a2b0e5b7d2f4a9031c8e501",
+    "6a2b0e5b7d2f4a9031c8e502",
+    "6a2b0e5b7d2f4a9031c8e504",
+    "6a2b0e5b7d2f4a9031c8e505",
+    "6a2b0e5b7d2f4a9031c8e506",
+    "6a2b0e5b7d2f4a9031c8e507"
+  ],
+  "partPrices": {
+    "6a2b0e5b7d2f4a9031c8e501": 15000,
+    "6a2b0e5b7d2f4a9031c8e502": 12000,
+    "6a2b0e5b7d2f4a9031c8e503": 25000,
+    "6a2b0e5b7d2f4a9031c8e504": 15000,
+    "6a2b0e5b7d2f4a9031c8e505": 15000,
+    "6a2b0e5b7d2f4a9031c8e506": 12000,
+    "6a2b0e5b7d2f4a9031c8e507": 12000,
+    "6a2b0e5b7d2f4a9031c8e508": 12000,
+    "6a2b0e5b7d2f4a9031c8e5b2": 9000
+  },
+  "partStats": {
+    "6a2b0e5b7d2f4a9031c8e503": {
+      "Recoil": -23,
+      "Ergonomics": 15
+    },
+    "6a2b0e5b7d2f4a9031c8e501": {
+      "Ergonomics": -4
+    },
+    "6a2b0e5b7d2f4a9031c8e504": {
+      "Ergonomics": -4
+    },
+    "6a2b0e5b7d2f4a9031c8e505": {
+      "Ergonomics": -4
+    },
+    "6a2b0e5b7d2f4a9031c8e502": {
+      "Ergonomics": -2
+    },
+    "6a2b0e5b7d2f4a9031c8e506": {
+      "Ergonomics": -2
+    },
+    "6a2b0e5b7d2f4a9031c8e507": {
+      "Ergonomics": -2
+    }
+  },
+  "traderOffers": {
+    "54cb50c76803fa8b248b4571": {
+      "name": "Prapor",
+      "rifle": {
+        "1": 400000,
+        "2": 350000,
+        "3": 300000,
+        "4": 250000
+      },
+      "presets": {
+        "1": 800000
+      }
+    },
+    "5c0647fdd443bc2504c2d371": {
+      "name": "Jaeger",
+      "rifle": {},
+      "presets": {
+        "1": 350000,
+        "2": 300000,
+        "3": 250000,
+        "4": 200000
+      }
+    }
+  },
+  "presets": [
+    {
+      "id": "6a2b0e5b7d2f4a9031c8e601",
+      "name": "M98B Bravo",
+      "weapon": "6a2b0e5b7d2f4a9031c8e500",
+      "items": [
+        {
+          "slot": "mod_magazine",
+          "tpl": "6a2b0e5b7d2f4a9031c8e5a2",
+          "parentSlot": ""
+        },
+        {
+          "slot": "mod_scope",
+          "tpl": "5c1cdd302e221602b3137250",
+          "parentSlot": ""
+        },
+        {
+          "slot": "mod_sight_front",
+          "tpl": "68c6e7ae55918f7c4f044d55",
+          "parentSlot": ""
+        },
+        {
+          "slot": "mod_sight_rear",
+          "tpl": "68c6e7ae55918f7c4f044d53",
+          "parentSlot": ""
+        },
+        {
+          "slot": "mod_mount_001",
+          "tpl": "6a2b0e5b7d2f4a9031c8e5b2",
+          "parentSlot": ""
+        },
+        {
+          "slot": "mod_stock",
+          "tpl": "6a2b0e5b7d2f4a9031c8e503",
+          "parentSlot": ""
+        },
+        {
+          "slot": "mod_muzzle",
+          "tpl": "6a2b0e5b7d2f4a9031c8e508",
+          "parentSlot": ""
+        },
+        {
+          "slot": "mod_scope",
+          "tpl": "59db7e1086f77448be30ddf3",
+          "parentSlot": "mod_scope"
+        },
+        {
+          "slot": "mod_foregrip",
+          "tpl": "5c1cd46f2e22164bef5cfedb",
+          "parentSlot": "mod_mount_001"
+        }
+      ]
+    },
+    {
+      "id": "6a2b0e5b7d2f4a9031c8e602",
+      "name": "M98B Ghillie Green",
+      "weapon": "6a2b0e5b7d2f4a9031c8e500",
+      "items": [
+        {
+          "slot": "mod_magazine",
+          "tpl": "6a2b0e5b7d2f4a9031c8e5a1",
+          "parentSlot": ""
+        },
+        {
+          "slot": "mod_scope",
+          "tpl": "57c69dd424597774c03b7bbc",
+          "parentSlot": ""
+        },
+        {
+          "slot": "mod_mount_002",
+          "tpl": "8af8534244b4e4189d53bec2",
+          "parentSlot": ""
+        },
+        {
+          "slot": "mod_stock",
+          "tpl": "6a2b0e5b7d2f4a9031c8e503",
+          "parentSlot": ""
+        },
+        {
+          "slot": "mod_ghillie",
+          "tpl": "6a2b0e5b7d2f4a9031c8e501",
+          "parentSlot": ""
+        },
+        {
+          "slot": "mod_ghillie_scope",
+          "tpl": "6a2b0e5b7d2f4a9031c8e502",
+          "parentSlot": ""
+        },
+        {
+          "slot": "mod_muzzle",
+          "tpl": "63877c99e785640d436458ea",
+          "parentSlot": ""
+        },
+        {
+          "slot": "mod_scope",
+          "tpl": "5b3b99475acfc432ff4dcbee",
+          "parentSlot": "mod_scope"
+        }
+      ]
+    },
+    {
+      "id": "6a2b0e5b7d2f4a9031c8e603",
+      "name": "M98B Ghillie Sand",
+      "weapon": "6a2b0e5b7d2f4a9031c8e500",
+      "items": [
+        {
+          "slot": "mod_magazine",
+          "tpl": "6a2b0e5b7d2f4a9031c8e5a1",
+          "parentSlot": ""
+        },
+        {
+          "slot": "mod_scope",
+          "tpl": "57c69dd424597774c03b7bbc",
+          "parentSlot": ""
+        },
+        {
+          "slot": "mod_mount_002",
+          "tpl": "8af8534244b4e4189d53bec2",
+          "parentSlot": ""
+        },
+        {
+          "slot": "mod_stock",
+          "tpl": "6a2b0e5b7d2f4a9031c8e503",
+          "parentSlot": ""
+        },
+        {
+          "slot": "mod_ghillie",
+          "tpl": "6a2b0e5b7d2f4a9031c8e504",
+          "parentSlot": ""
+        },
+        {
+          "slot": "mod_ghillie_scope",
+          "tpl": "6a2b0e5b7d2f4a9031c8e506",
+          "parentSlot": ""
+        },
+        {
+          "slot": "mod_muzzle",
+          "tpl": "63877c99e785640d436458ea",
+          "parentSlot": ""
+        },
+        {
+          "slot": "mod_scope",
+          "tpl": "617151c1d92c473c770214ab",
+          "parentSlot": "mod_scope"
+        }
+      ]
+    },
+    {
+      "id": "6a2b0e5b7d2f4a9031c8e604",
+      "name": "M98B Ghillie Winter Ghost",
+      "weapon": "6a2b0e5b7d2f4a9031c8e500",
+      "items": [
+        {
+          "slot": "mod_magazine",
+          "tpl": "6a2b0e5b7d2f4a9031c8e5a1",
+          "parentSlot": ""
+        },
+        {
+          "slot": "mod_scope",
+          "tpl": "57c69dd424597774c03b7bbc",
+          "parentSlot": ""
+        },
+        {
+          "slot": "mod_mount_002",
+          "tpl": "8af8534244b4e4189d53bec2",
+          "parentSlot": ""
+        },
+        {
+          "slot": "mod_stock",
+          "tpl": "6a2b0e5b7d2f4a9031c8e503",
+          "parentSlot": ""
+        },
+        {
+          "slot": "mod_ghillie",
+          "tpl": "6a2b0e5b7d2f4a9031c8e505",
+          "parentSlot": ""
+        },
+        {
+          "slot": "mod_ghillie_scope",
+          "tpl": "6a2b0e5b7d2f4a9031c8e507",
+          "parentSlot": ""
+        },
+        {
+          "slot": "mod_muzzle",
+          "tpl": "63877c99e785640d436458ea",
+          "parentSlot": ""
+        },
+        {
+          "slot": "mod_scope",
+          "tpl": "5b3b99475acfc432ff4dcbee",
+          "parentSlot": "mod_scope"
+        }
+      ]
+    }
+  ]
+}

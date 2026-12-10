@@ -1,0 +1,29 @@
+<Project>
+
+  <!-- Put this file in the M98B root folder, next to M98B.csproj. No edits to M98B.csproj needed. -->
+
+  <!-- Only for the server project (named M98B): keep the client folder out of the .NET 10 server dll -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'M98B'">
+    <Compile Remove="ClientGhillie\**" />
+    <EmbeddedResource Remove="ClientGhillie\**" />
+    <None Remove="ClientGhillie\**" />
+  </ItemGroup>
+
+  <!-- your SPT / Tarkov folder (contains EscapeFromTarkov.exe and BepInEx). Override with /p:GameDir="D:\SPT" -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'M98B'">
+    <GameDir Condition="'$(GameDir)' == ''">E:\GAMES\EscapeFromTarkov</GameDir>
+  </PropertyGroup>
+
+  <!-- after the server mod builds, also build + install the ghillie client plugin -->
+  <Target Name="BuildGhilliePlugin" AfterTargets="Build" Condition="'$(MSBuildProjectName)' == 'M98B' And Exists('$(MSBuildProjectDirectory)\ClientGhillie\M98BGhillie.csproj') And Exists('$(GameDir)\BepInEx\core\BepInEx.dll')">
+    <Exec Command="dotnet build &quot;$(MSBuildProjectDirectory)\ClientGhillie\M98BGhillie.csproj&quot; -c Release -p:EftDir=&quot;$(GameDir)&quot;" ContinueOnError="true" />
+    <!-- also drop a copy of the plugin dll next to the server mod so it shows up in bin\Release\net10.0\ClientGhillie\ (copy to BepInEx\plugins if the auto-install failed) -->
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\ClientGhillie\bin\Release\net472\M98BGhillie.dll" DestinationFolder="$(OutDir)ClientGhillie" Condition="Exists('$(MSBuildProjectDirectory)\ClientGhillie\bin\Release\net472\M98BGhillie.dll')" />
+    <Warning Text="M98BGhillie.dll was not produced: check the dotnet build errors above (needs EscapeFromTarkov_Data\Managed\UnityEngine*.dll and BepInEx\core\BepInEx.dll under GameDir)." Condition="!Exists('$(MSBuildProjectDirectory)\ClientGhillie\bin\Release\net472\M98BGhillie.dll')" />
+  </Target>
+
+  <Target Name="WarnNoGhillieGameDir" AfterTargets="Build" Condition="'$(MSBuildProjectName)' == 'M98B' And !Exists('$(GameDir)\BepInEx\core\BepInEx.dll')">
+    <Warning Text="Ghillie client plugin NOT built: BepInEx not found in GameDir '$(GameDir)'. Pass /p:GameDir=&quot;path\to\EscapeFromTarkov&quot;." />
+  </Target>
+
+</Project>

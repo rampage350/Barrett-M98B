@@ -1,0 +1,140 @@
+{
+  "6a2b0e5b7d2f4a9031c8e501": {
+    "itemTplToClone": "5dff77c759400025ea5150cf",
+    "overrideProperties": {
+      "Prefab": {
+        "path": "mods/m98b_ghillie.bundle",
+        "rcid": ""
+      },
+      "Weight": 0.01,
+      "Width": 1,
+      "Height": 1
+    },
+    "parentId": "55818b224bdc2dde698b456f",
+    "handbookParentId": "5b5f754a86f774094242f19b",
+    "fleaPriceRoubles": 18000,
+    "handbookPriceRoubles": 15000,
+    "locales": {
+      "en": {
+        "name": "M98B Ghillie wrap (Green)",
+        "shortName": "M98B Ghillie Green",
+        "description": "Ghillie wrap for the M98B. Goes in the Ghillie slot of the weapon builder."
+      }
+    }
+  },
+  "6a2b0e5b7d2f4a9031c8e502": {
+    "itemTplToClone": "5dff77c759400025ea5150cf",
+    "overrideProperties": {
+      "Prefab": {
+        "path": "mods/m98b_ghillie_scope.bundle",
+        "rcid": ""
+      },
+      "Weight": 0.01,
+      "Width": 1,
+      "Height": 1
+    },
+    "parentId": "55818b224bdc2dde698b456f",
+    "handbookParentId": "5b5f754a86f774094242f19b",
+    "fleaPriceRoubles": 14000,
+    "handbookPriceRoubles": 12000,
+    "locales": {
+      "en": {
+        "name": "M98B Ghillie scope cover (Green)",
+        "shortName": "M98B Scope cover Green",
+        "description": "Ghillie cover for the scope of the M98B. Goes in the Ghillie scope slot of the weapon builder."
+      }
+    }
+  },
+  "6a2b0e5b7d2f4a9031c8e504": {
+    "itemTplToClone": "5dff77c759400025ea5150cf",
+    "overrideProperties": {
+      "Prefab": {
+        "path": "mods/m98b_ghillie_mud.bundle",
+        "rcid": ""
+      },
+      "Weight": 0.01,
+      "Width": 1,
+      "Height": 1
+    },
+    "parentId": "55818b224bdc2dde698b456f",
+    "handbookParentId": "5b5f754a86f774094242f19b",
+    "fleaPriceRoubles": 18000,
+    "handbookPriceRoubles": 15000,
+    "locales": {
+      "en": {
+        "name": "M98B Ghillie wrap (Mud)",
+        "shortName": "M98B Ghillie Mud",
+        "description": "Mud-camo ghillie wrap for the M98B. Goes in the Ghillie slot of the weapon builder."
+      }
+    }
+  },
+  "6a2b0e5b7d2f4a9031c8e505": {
+    "itemTplToClone": "5dff77c759400025ea5150cf",
+    "overrideProperties": {
+      "Prefab": {
+        "path": "mods/m98b_ghillie_winter.bundle",
+        "rcid": ""
+      },
+      "Weight": 0.01,
+      "Width": 1,
+      "Height": 1
+    },
+    "parentId": "55818b224bdc2dde698b456f",
+    "handbookParentId": "5b5f754a86f774094242f19b",
+    "fleaPriceRoubles": 18000,
+    "handbookPriceRoubles": 15000,
+    "locales": {
+      "en": {
+        "name": "M98B Ghillie wrap (Winter)",
+        "shortName": "M98B Ghillie Winter",
+        "description": "Winter-camo ghillie wrap for the M98B. Goes in the Ghillie slot of the weapon builder."
+      }
+    }
+  },
+  "6a2b0e5b7d2f4a9031c8e506": {
+    "itemTplToClone": "5dff77c759400025ea5150cf",
+    "overrideProperties": {
+      "Prefab": {
+        "path": "mods/m98b_ghillie_scope_mud.bundle",
+        "rcid": ""
+      },
+      "Weight": 0.01,
+      "Width": 1,
+      "Height": 1
+    },
+    "parentId": "55818b224bdc2dde698b456f",
+    "handbookParentId": "5b5f754a86f774094242f19b",
+    "fleaPriceRoubles": 14000,
+    "handbookPriceRoubles": 12000,
+    "locales": {
+      "en": {
+        "name": "M98B Ghillie scope cover (Mud)",
+        "shortName": "M98B Scope cover Mud",
+        "description": "Mud-camo ghillie cover for the scope of the M98B. Goes in the Ghillie scope slot of the weapon builder."
+      }
+    }
+  },
+  "6a2b0e5b7d2f4a9031c8e507": {
+    "itemTplToClone": "5dff77c759400025ea5150cf",
+    "overrideProperties": {
+      "Prefab": {
+        "path": "mods/m98b_ghillie_scope_winter.bundle",
+        "rcid": ""
+      },
+      "Weight": 0.01,
+      "Width": 1,
+      "Height": 1
+    },
+    "parentId": "55818b224bdc2dde698b456f",
+    "handbookParentId": "5b5f754a86f774094242f19b",
+    "fleaPriceRoubles": 14000,
+    "handbookPriceRoubles": 12000,
+    "locales": {
+      "en": {
+        "name": "M98B Ghillie scope cover (Winter)",
+        "shortName": "M98B Scope cover Winter",
+        "description": "Winter-camo ghillie cover for the scope of the M98B. Goes in the Ghillie scope slot of the weapon builder."
+      }
+    }
+  }
+}

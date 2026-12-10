@@ -1,0 +1,29 @@
+{
+  "6a2b0e5b7d2f4a9031c8e508": {
+    "itemTplToClone": "5fc23636016cce60e8341b05",
+    "overrideProperties": {
+      "Prefab": {
+        "path": "mods/m98b_muzzle_brake.bundle",
+        "rcid": ""
+      },
+      "Recoil": -12,
+      "Velocity": 1,
+      "Ergonomics": 0,
+      "ExaminedByDefault": true,
+      "Weight": 0.15,
+      "Width": 1,
+      "Height": 1
+    },
+    "parentId": "550aa4bf4bdc2dd6348b456b",
+    "handbookParentId": "5b5f724c86f774093f2ecf15",
+    "fleaPriceRoubles": 12000,
+    "handbookPriceRoubles": 10000,
+    "locales": {
+      "en": {
+        "name": "M98B muzzle brake",
+        "shortName": "M98B Brake",
+        "description": "Factory muzzle brake of the Barrett M98B."
+      }
+    }
+  }
+}

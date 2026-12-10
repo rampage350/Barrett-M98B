@@ -1,0 +1,36 @@
+{
+  "6a2b0e5b7d2f4a9031c8e5b1": {
+    "itemTplToClone": "671126b049e181972e0681fa",
+    "overrideProperties": {
+      "ExaminedByDefault": true
+    },
+    "parentId": "55818b224bdc2dde698b456f",
+    "handbookParentId": "5b5f754a86f774094242f19b",
+    "fleaPriceRoubles": 9000,
+    "handbookPriceRoubles": 7000,
+    "locales": {
+      "en": {
+        "name": "Magpul M-LOK Bipod Mount (M98B)",
+        "shortName": "M-LOK Bipod Mount",
+        "description": "Magpul M-LOK bipod mount for the M98B. Only takes the BT10 V8 Atlas bipod."
+      }
+    }
+  },
+  "6a2b0e5b7d2f4a9031c8e5b2": {
+    "itemTplToClone": "59e0bed186f774156f04ce84",
+    "overrideProperties": {
+      "ExaminedByDefault": true
+    },
+    "parentId": "55818b224bdc2dde698b456f",
+    "handbookParentId": "5b5f754a86f774094242f19b",
+    "fleaPriceRoubles": 9000,
+    "handbookPriceRoubles": 7000,
+    "locales": {
+      "en": {
+        "name": "Vltor CASV 6\" rail (M98B)",
+        "shortName": "CASV 6 M98B",
+        "description": "CASV rail for the M98B with a limited foregrip list."
+      }
+    }
+  }
+}

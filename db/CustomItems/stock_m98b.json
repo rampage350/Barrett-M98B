@@ -1,0 +1,25 @@
+{
+  "6a2b0e5b7d2f4a9031c8e503": {
+    "itemTplToClone": "5dff77c759400025ea5150cf",
+    "overrideProperties": {
+      "Prefab": {
+        "path": "mods/m98b_stock.bundle",
+        "rcid": ""
+      },
+      "Weight": 1.2,
+      "Width": 1,
+      "Height": 1
+    },
+    "parentId": "55818b224bdc2dde698b456f",
+    "handbookParentId": "5b5f754a86f774094242f19b",
+    "fleaPriceRoubles": 30000,
+    "handbookPriceRoubles": 25000,
+    "locales": {
+      "en": {
+        "name": "M98B Stock",
+        "shortName": "M98B Stock",
+        "description": "Stock for the Barrett M98B. Goes in the Stock slot of the weapon builder."
+      }
+    }
+  }
+}

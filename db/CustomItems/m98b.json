@@ -1,0 +1,30 @@
+{
+  "6a2b0e5b7d2f4a9031c8e500": {
+    "itemTplToClone": "588892092459774ac91d4b11",
+    "overrideProperties": {
+      "Prefab": {
+        "path": "weapons/m98b.bundle",
+        "rcid": ""
+      },
+      "UsePrefab": {
+        "path": "weapons/m98b.bundle",
+        "rcid": ""
+      },
+      "Weight": 6.5,
+      "ExaminedByDefault": true,
+      "Width": 6,
+      "Height": 1
+    },
+    "parentId": "5447b6254bdc2dc3278b4568",
+    "handbookParentId": "5b5f798886f77447ed5636b5",
+    "fleaPriceRoubles": 420000,
+    "handbookPriceRoubles": 350000,
+    "locales": {
+      "en": {
+        "name": "Barrett M98B .338 Lapua Magnum bolt-action sniper rifle",
+        "shortName": "M98B",
+        "description": "Long-range bolt-action sniper rifle chambered in .338 Lapua Magnum."
+      }
+    }
+  }
+}

@@ -1,0 +1,64 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- your SPT folder (the one that contains EscapeFromTarkov.exe and the BepInEx folder) -->
+  <PropertyGroup>
+    <EftDir Condition="'$(EftDir)' == ''">E:\GAMES\EscapeFromTarkov</EftDir>
+    <ManagedDir>$(EftDir)\EscapeFromTarkov_Data\Managed</ManagedDir>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>M98BGhillie</AssemblyName>
+    <RootNamespace>M98B</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <DebugType>none</DebugType>
+    <!-- always the same output folder, whatever Directory.Build.* does -->
+    <OutputPath>bin\Release\net472\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="BepInEx">
+      <HintPath>$(EftDir)\BepInEx\core\BepInEx.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!-- BaseUnityPlugin derives from MonoBehaviour: UnityEngine is required or the compile fails and NO dll is produced -->
+    <Reference Include="0Harmony">
+      <HintPath>$(EftDir)\BepInEx\core\0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Assembly-CSharp">
+      <HintPath>$(ManagedDir)\Assembly-CSharp.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="ItemComponent.Types">
+      <HintPath>$(ManagedDir)\ItemComponent.Types.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Comfort">
+      <HintPath>$(ManagedDir)\Comfort.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine">
+      <HintPath>$(ManagedDir)\UnityEngine.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(ManagedDir)\UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- copies M98BGhillie.dll into BepInEx\plugins after a successful build -->
+  <Target Name="CopyToGame" AfterTargets="Build">
+    <MakeDir Directories="$(EftDir)\BepInEx\plugins\M98BGhillie" />
+    <Copy SourceFiles="$(OutDir)M98BGhillie.dll" DestinationFolder="$(EftDir)\BepInEx\plugins\M98BGhillie" />
+  </Target>
+
+</Project>

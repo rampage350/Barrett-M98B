@@ -1,0 +1,6 @@
+E:\RANDOM BULL\GAMES\TARKOV MOD\TEST\M98B\ClientGhillie\bin\Release\net472\M98BGhillie.dll
+E:\RANDOM BULL\GAMES\TARKOV MOD\TEST\M98B\ClientGhillie\obj\Release\M98BGhillie.csproj.AssemblyReference.cache
+E:\RANDOM BULL\GAMES\TARKOV MOD\TEST\M98B\ClientGhillie\obj\Release\M98BGhillie.GeneratedMSBuildEditorConfig.editorconfig
+E:\RANDOM BULL\GAMES\TARKOV MOD\TEST\M98B\ClientGhillie\obj\Release\M98BGhillie.csproj.CoreCompileInputs.cache
+E:\RANDOM BULL\GAMES\TARKOV MOD\TEST\M98B\ClientGhillie\obj\Release\M98BGhillie.dll
+E:\RANDOM BULL\GAMES\TARKOV MOD\TEST\M98B\ClientGhillie\bin\Release\net472\M98BGhillie.deps.json

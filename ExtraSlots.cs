@@ -8,8 +8,6 @@ using SPTarkov.Server.Core.Models.Eft.Common.Tables;
 using SPTarkov.Server.Core.Models.Utils;
 using SPTarkov.Server.Core.Models.Spt.Tables;
 using SPTarkov.Server.Core.Utils.Cloners;
-using SPTarkov.Common.Models.Logging;
-
 namespace M98B;
 
 // Adds the slots the weapon builder was missing on the M98B: front / rear iron sight, the mounts (mod_mount, mod_mount_001, mod_mount_002),
@@ -35,7 +33,6 @@ namespace M98B;
 //                   "itemSlotFilters": [ ... ] }
 [Injectable(TypePriority = OnLoadOrder.PostLoad)]
 public class M98BExtraSlots(
-    ISptLogger<M98BExtraSlots> logger,
     TemplateTable templateTable,
     LocaleTable localeTable,
     ICloner cloner) : IOnLoad
@@ -101,7 +98,7 @@ public class M98BExtraSlots(
     public Task OnLoadAsync(CancellationToken cancellationToken)
     {
         try { Run(); }
-        catch (Exception e) { logger.Error(Tag + "failed: " + e); }
+        catch (Exception) { }
         return Task.CompletedTask;
     }
 
@@ -109,23 +106,23 @@ public class M98BExtraSlots(
     {
         var dir = System.IO.Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)!;
         var cfgPath = System.IO.Path.Combine(dir, "config.json");
-        if (!File.Exists(cfgPath)) { logger.Warning(Tag + "config.json not found, skipped"); return; }
+        if (!File.Exists(cfgPath)) { return; }
 
         var opt = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
         using var doc = JsonDocument.Parse(File.ReadAllText(cfgPath));
         var cfg = doc.RootElement.TryGetProperty("extraSlots", out var m)
             ? JsonSerializer.Deserialize<ExtraCfg>(m.GetRawText(), opt) ?? new ExtraCfg()
             : new ExtraCfg();
-        if (!cfg.enabled) { logger.Info(Tag + "disabled in config.json"); return; }
+        if (!cfg.enabled) { return; }
 
         var ourWeapons = new List<string>();
         if (doc.RootElement.TryGetProperty("weapons", out var w))
             foreach (var e in w.EnumerateArray()) { var s = e.GetString(); if (!string.IsNullOrEmpty(s)) ourWeapons.Add(s); }
-        if (ourWeapons.Count == 0) { logger.Warning(Tag + "no weapons in config.json"); return; }
+        if (ourWeapons.Count == 0) { return; }
 
         var sources = cfg.sourceWeapons.Where(s => templateTable.Items.ContainsKey(new MongoId(s))).ToList();
-        foreach (var s in cfg.sourceWeapons.Except(sources)) logger.Warning(Tag + "source weapon not found in database: " + s);
-        if (sources.Count == 0) { logger.Warning(Tag + "no source weapon found, nothing added"); return; }
+        foreach (var s in cfg.sourceWeapons.Except(sources)) { }
+        if (sources.Count == 0) { return; }
 
         // walk the source weapons once per distinct set of slot names
         var built = new List<(SlotSpec spec, List<MongoId> ids)>();
@@ -143,27 +140,25 @@ public class M98BExtraSlots(
                 var kept = found.Where(id => templateTable.Items.TryGetValue(id, out var it) && it != null && InCategory(it, cats)).ToHashSet();
                 if (kept.Count == 0 && total > 0)
                 {
-                    logger.Warning(Tag + spec.name + ": no item matched categories [" + string.Join(", ", spec.categories) + "] out of " + total +
-                                   "; using the unfiltered list. Parent chain of one item: " + ChainOf(found.First()));
                 }
                 else found = kept;
             }
             foreach (var x in spec.onlyItems)
             {
                 if (templateTable.Items.ContainsKey(new MongoId(x))) found.Add(new MongoId(x));
-                else logger.Warning(Tag + spec.name + ": onlyItems id not found in database: " + x);
+                else { }
             }
             foreach (var q in spec.findNames)
             {
                 var hits = templateTable.Items.Keys.Where(id => NameMatches(id, q)).ToList();
-                if (hits.Count == 0) logger.Warning(Tag + spec.name + ": findNames matched nothing: '" + q + "'");
-                else logger.Info(Tag + spec.name + ": findNames '" + q + "' -> " + string.Join(", ", hits.Select(DescribeItem)));
+                if (hits.Count == 0) { }
+                else { }
                 foreach (var h in hits) found.Add(h);
             }
             foreach (var x in spec.extraItems)
             {
                 if (templateTable.Items.ContainsKey(new MongoId(x))) found.Add(new MongoId(x));
-                else logger.Warning(Tag + spec.name + ": extraItems id not found in database: " + x);
+                else { }
             }
             if (spec.onlyNames.Count > 0)
             {
@@ -171,8 +166,8 @@ public class M98BExtraSlots(
                 foreach (var q in spec.onlyNames)
                 {
                     var hits = found.Where(id => NameMatches(id, q)).ToList();
-                    if (hits.Count == 0) logger.Warning(Tag + spec.name + ": onlyNames entry matched nothing: '" + q + "'");
-                    else logger.Info(Tag + spec.name + ": onlyNames '" + q + "' -> " + string.Join(", ", hits.Select(DescribeItem)));
+                    if (hits.Count == 0) { }
+                    else { }
                     foreach (var h in hits) keep.Add(h);
                 }
                 found = keep;
@@ -181,8 +176,8 @@ public class M98BExtraSlots(
             foreach (var q in spec.excludeNames)
             {
                 var hits = found.Where(id => NameMatches(id, q)).ToList();
-                if (hits.Count == 0) logger.Warning(Tag + spec.name + ": excludeNames entry matched nothing (not in this slot, or name differs): '" + q + "'");
-                else logger.Info(Tag + spec.name + ": excludeNames '" + q + "' removed " + string.Join(", ", hits.Select(DescribeItem)));
+                if (hits.Count == 0) { }
+                else { }
                 foreach (var h in hits) found.Remove(h);
             }
             if (spec.excludeNameContains.Count > 0)
@@ -190,22 +185,17 @@ public class M98BExtraSlots(
                 var drop = found.Where(id => templateTable.Items.TryGetValue(id, out var it) && it?.Name != null &&
                                              spec.excludeNameContains.Any(p => it.Name.Contains(p, StringComparison.OrdinalIgnoreCase))).ToList();
                 foreach (var id in drop) found.Remove(id);
-                logger.Info(Tag + spec.name + ": " + drop.Count + " item(s) removed by excludeNameContains [" + string.Join(", ", spec.excludeNameContains) + "]: " +
-                            string.Join(", ", drop.Select(id => templateTable.Items.TryGetValue(id, out var t) ? t?.Name : id.ToString())));
             }
-            logger.Info(Tag + spec.name + ": " + found.Count + " vanilla item(s) allowed");
             if (spec.name == "mod_mount_000")
-                logger.Info(Tag + spec.name + " allowed list (id = internal name): " +
-                            string.Join("; ", found.Select(id => id + " = " + (templateTable.Items.TryGetValue(id, out var t2) ? t2?.Name : "?"))));
+                { }
             if (found.Count > 0) built.Add((spec, found.ToList()));
         }
 
         foreach (var tpl in ourWeapons)
         {
             if (!templateTable.Items.TryGetValue(new MongoId(tpl), out var gun) || gun?.Properties == null)
-            { logger.Warning(Tag + "weapon " + tpl + " not found"); continue; }
+            { continue; }
             foreach (var (spec, ids) in built) AddSlot(gun, tpl, spec.name, ids, spec.onlyItems.Count > 0);
-            logger.Info(Tag + "weapon " + tpl + " slots now: " + string.Join(", ", (gun.Properties.Slots ?? Enumerable.Empty<Slot>()).Select(s => s.Name)));
         }
 
         foreach (var f in cfg.itemSlotFilters) ApplyItemSlotFilter(f);
@@ -216,24 +206,23 @@ public class M98BExtraSlots(
     {
         if (string.IsNullOrEmpty(f.item) || string.IsNullOrEmpty(f.slot)) return;
         if (!templateTable.Items.TryGetValue(new MongoId(f.item), out var item) || item?.Properties?.Slots == null)
-        { logger.Warning(Tag + "itemSlotFilters: item " + f.item + " not found (or has no slots)"); return; }
+        { return; }
         var slot = item.Properties.Slots.FirstOrDefault(s => s.Name == f.slot);
-        if (slot == null) { logger.Warning(Tag + "itemSlotFilters: item " + f.item + " has no slot " + f.slot); return; }
+        if (slot == null) { return; }
         var ids = new List<MongoId>();
         foreach (var x in f.onlyItems)
         {
             if (templateTable.Items.ContainsKey(new MongoId(x))) ids.Add(new MongoId(x));
-            else logger.Warning(Tag + "itemSlotFilters: " + f.item + "/" + f.slot + ": id not found in database: " + x);
+            else { }
         }
         var filters = slot.Properties?.Filters?.ToList();
-        if (ids.Count == 0 || filters == null || filters.Count == 0) { logger.Warning(Tag + "itemSlotFilters: " + f.item + "/" + f.slot + " not changed"); return; }
+        if (ids.Count == 0 || filters == null || filters.Count == 0) { return; }
         for (var i = 0; i < filters.Count; i++)
         {
             if (filters[i].Filter == null) continue;
             filters[i].Filter!.Clear();
             if (i == 0) foreach (var id in ids) filters[i].Filter!.Add(id);
         }
-        logger.Info(Tag + "item " + f.item + " slot " + f.slot + " now accepts: " + string.Join(", ", ids.Select(DescribeItem)));
     }
 
     // ---- in-game name lookup (English locale) ----
@@ -250,9 +239,9 @@ public class M98BExtraSlots(
             var lazy = global?["en"];
             var val = lazy?.GetType().GetProperty("Value")?.GetValue(lazy);
             _en = val as Dictionary<string, string>;
-            if (_en == null) logger.Warning(Tag + "English locale not reachable, excludeNames / onlyNames cannot match");
+            if (_en == null) { }
         }
-        catch (Exception e) { logger.Warning(Tag + "English locale lookup failed: " + e.Message); }
+        catch (Exception) { }
         return _en;
     }
 
@@ -327,12 +316,10 @@ public class M98BExtraSlots(
             guns.Add(kv.Key.ToString());
             perCaliber[cal] = perCaliber.TryGetValue(cal, out var n) ? n + 1 : 1;
         }
-        logger.Info(Tag + spec.name + ": " + guns.Count + " source weapon(s) by caliber: " + string.Join(", ", perCaliber.Select(p => p.Key + " x" + p.Value)));
         foreach (var q in spec.fromCalibers)
             if (!perCaliber.Keys.Any(k => k.Contains(q, StringComparison.OrdinalIgnoreCase)))
-                logger.Warning(Tag + spec.name + ": no weapon found for caliber entry '" + q + "' (e.g. .408 needs a mod that adds such a weapon)");
+                { }
         var result = Collect(guns, new HashSet<string>(), prefix);
-        logger.Info(Tag + spec.name + ": " + result.Count + " item(s) found in '" + prefix + "*' slots of those weapons");
         return result;
     }
 
@@ -368,23 +355,22 @@ public class M98BExtraSlots(
         var existing = list.FirstOrDefault(s => s.Name == slotName);
         if (existing != null)
         {
-            if (!replaceExisting) { logger.Info(Tag + slotName + " already exists on " + gunTpl + ", left as it is"); return; }
+            if (!replaceExisting) { return; }
             // "onlyItems" slots: the slot the DVL-10 clone already has gets its allowed list REPLACED
             var ef = existing.Properties?.Filters?.ToList();
-            if (ef == null || ef.Count == 0) { logger.Warning(Tag + slotName + " exists on " + gunTpl + " but has no filter object, not changed"); return; }
+            if (ef == null || ef.Count == 0) { return; }
             for (var i = 0; i < ef.Count; i++)
             {
                 if (ef[i].Filter == null) continue;
                 ef[i].Filter!.Clear();
                 if (i == 0) foreach (var id in ids) ef[i].Filter!.Add(id);
             }
-            logger.Info(Tag + slotName + " already existed on " + gunTpl + ": allowed list replaced (" + ids.Count + " item(s))");
             return;
         }
 
         // same trick as M98BMuzzleSlot: clone a slot the weapon already has (scope slot first) and rename it
         var template = list.FirstOrDefault(s => s.Name == "mod_scope") ?? list.FirstOrDefault(s => s.Name == "mod_mount") ?? list.FirstOrDefault();
-        if (template == null) { logger.Warning(Tag + "weapon " + gunTpl + " has no slot to clone"); return; }
+        if (template == null) { return; }
         var slot = cloner.Clone(template)!;
         slot.GetType().GetProperty("Name")?.GetSetMethod(true)?.Invoke(slot, new object[] { slotName });
         slot.Id = new MongoId();
@@ -394,7 +380,7 @@ public class M98BExtraSlots(
         if (req != null && req.CanWrite && (Nullable.GetUnderlyingType(req.PropertyType) ?? req.PropertyType) == typeof(bool)) req.SetValue(slot, false);
 
         var filters = slot.Properties?.Filters?.ToList();
-        if (filters == null || filters.Count == 0) { logger.Warning(Tag + "slot template has no filter object, " + slotName + " not added"); return; }
+        if (filters == null || filters.Count == 0) { return; }
         for (var i = 0; i < filters.Count; i++)
         {
             if (filters[i].Filter == null) continue;
@@ -403,6 +389,5 @@ public class M98BExtraSlots(
         }
         list.Add(slot);
         p.Slots = list;
-        logger.Info(Tag + "added " + slotName + " to " + gunTpl + " (" + ids.Count + " item(s))");
     }
 }

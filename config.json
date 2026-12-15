@@ -21,7 +21,7 @@
   },
   "weaponWidth": 6,
   "weaponHeight": 1,
-  "magazineExtraSizeDown": 0,
+  "magazineExtraSizeDown": 1,
   "ergonomics": 45,
   "muzzleVelocity": 0,
   "effectiveDistance": 1000,

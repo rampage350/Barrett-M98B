@@ -11,6 +11,8 @@
         "rcid": ""
       },
       "Weight": 6.5,
+      "RecoilForceUp": 468,
+      "RecoilForceBack": 972,
       "ExaminedByDefault": true,
       "Width": 6,
       "Height": 1

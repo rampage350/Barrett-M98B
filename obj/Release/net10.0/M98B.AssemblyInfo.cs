@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("M98B")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5ac45419931bd836ae43e0bd29e527f23f4c0029")]
 [assembly: System.Reflection.AssemblyProductAttribute("M98B")]
 [assembly: System.Reflection.AssemblyTitleAttribute("M98B")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

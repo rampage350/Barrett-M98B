@@ -16,7 +16,7 @@ using BepInEx.Logging;
 namespace M98B
 {
     [BepInDependency("com.tyfon.weaponcustomizer", BepInDependency.DependencyFlags.SoftDependency)]
-    [BepInPlugin("com.m98b.movableghillie", "M98B Movable Ghillie", "1.0.0")]
+    [BepInPlugin("com.m98b.movableghillie", "M98B Movable Ghillie", "1.2.0")]
     public class M98BMovableGhillie : BaseUnityPlugin
     {
         // Must match the transform (bone) names in the M98B prefab, which are the slot names.
@@ -30,7 +30,7 @@ namespace M98B
         // without needing a BepInDependency.
         private void Awake()
         {
-            // standalone placement (F12 offsets): works without WeaponCustomizer
+            // standalone placement: works without WeaponCustomizer. Edited in the F12 menu
             M98BGhillieOffset.Init(Config, Logger);
             // bipod placement on the M98B bipod mount (F12 offsets)
             M98BBipodOffset.Init(Config, Logger);
@@ -51,7 +51,6 @@ namespace M98B
                     : AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name.IndexOf("WeaponCustomizer", StringComparison.OrdinalIgnoreCase) >= 0);
                 if (wcAsm == null)
                 {
-                    log.LogWarning("WeaponCustomizer not installed: ghillie is placed with the F12 offsets only (no dragging)");
                     return;
                 }
 
@@ -59,18 +58,16 @@ namespace M98B
                 var field = type.GetField("MovableMods", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public);
                 if (field == null)
                 {
-                    log.LogWarning("WeaponCustomizer.EditPatches.MovableMods not found (version changed?)");
                     return;
                 }
 
                 var current = (string[])field.GetValue(null);
                 var merged = current.Union(Extra).ToArray();
                 field.SetValue(null, merged); // works on Mono even though the field is readonly
-                log.LogInfo("Added to WeaponCustomizer movable list: " + string.Join(", ", Extra));
+                { }
             }
-            catch (Exception e)
+            catch (Exception)
             {
-                log.LogError("Failed to patch WeaponCustomizer movable list: " + e);
             }
         }
     }

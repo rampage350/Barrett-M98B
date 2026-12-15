@@ -9,8 +9,6 @@ using SPTarkov.Server.Core.Models.Utils;
 using SPTarkov.Server.Core.Models.Spt.Tables;
 using SPTarkov.Server.Core.Services;
 using SPTarkov.Server.Core.Utils.Cloners;
-using SPTarkov.Common.Models.Logging;
-
 namespace M98B;
 
 // M98B: bolt-action sniper rifle (Barrett M98B model), .338 Lapua Magnum (Caliber86x70).
@@ -18,7 +16,6 @@ namespace M98B;
 // "item(s) were added to the database after profiles loaded". OnLoadOrder.Preload is what the error message asks for.
 [Injectable(TypePriority = OnLoadOrder.Preload)]
 public class M98BMod(
-    ISptLogger<M98BMod> logger,
     TemplateTable templateTable,
     TradersTable tradersTable,
     ICloner cloner,
@@ -110,25 +107,23 @@ public class M98BMod(
             ? JsonSerializer.Deserialize<Config>(File.ReadAllText(cfgPath)) ?? new Config()
             : new Config();
 
-        logger.Info(Tag + "build 1.0.0 (ergonomics " + cfg.ergonomics + ", eff. distance " + cfg.effectiveDistance + ")");
         // 1. items from db/CustomItems/*.json (weapon, magazines, bipod mount: clone, locales, handbook, flea) + bundle registration
         await wttCommon.CustomItemServiceExtended.CreateCustomItems(asm);
 
         // 2. caliber / chamber / magazine wiring
         try { Wire(cfg); }
-        catch (Exception e) { logger.Error(Tag + "wiring failed: " + e); }
+        catch (Exception) { }
 
         // 2b. builds -> globals item presets (must exist before the traders sell them)
         try { RegisterPresets(cfg); }
-        catch (Exception e) { logger.Error(Tag + "registering presets failed: " + e); }
+        catch (Exception) { }
 
         // 3. trader stock
         if (cfg.addToTraders)
         {
             try { AddToTraders(cfg); }
-            catch (Exception e) { logger.Error(Tag + "trader assort failed: " + e); }
+            catch (Exception) { }
         }
-        logger.Info(Tag + "loaded");
     }
 
     private bool Get(string tpl, out TemplateItem item)
@@ -143,7 +138,7 @@ public class M98BMod(
     {
         if (target == null) return;
         var pi = target.GetType().GetProperty(name, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
-        if (pi == null || !pi.CanWrite) { logger.Warning(Tag + "property not found/writable: " + name); return; }
+        if (pi == null || !pi.CanWrite) { return; }
         var type = Nullable.GetUnderlyingType(pi.PropertyType) ?? pi.PropertyType;
         pi.SetValue(target, Convert.ChangeType(value, type));
     }
@@ -176,14 +171,12 @@ public class M98BMod(
         if (req != null && !req.IsReadOnly && !req.IsFixedSize)
             for (var i = req.Count - 1; i >= 0; i--)
                 if (req[i] is string name && (name == "mod_stock" || name == "mod_barrel")) req.RemoveAt(i);
-        logger.Info(Tag + "folding stock disabled (Foldable=false, FoldedSlot cleared)");
     }
 
     private void ApplyStats(object p, Config cfg, List<MongoId> ammo)
     {
         SetNum(p, "Ergonomics", cfg.ergonomics);
         SetNum(p, "bEffDist", cfg.effectiveDistance);
-        logger.Info(Tag + "stats applied: Ergonomics " + cfg.ergonomics + ", bEffDist " + cfg.effectiveDistance);
 
         // The "Muzzle velocity" row is ammo speed x (1 + weapon Velocity / 100), so the rifle's Velocity is worked out
         // from the speed of the default ammo (first entry of ammoTpls) to land on cfg.muzzleVelocity.
@@ -195,16 +188,15 @@ public class M98BMod(
             {
                 var vel = Math.Round((cfg.muzzleVelocity / speed - 1.0) * 100.0, 2);
                 SetNum(p, "Velocity", vel);
-                logger.Info(Tag + "muzzle velocity: ammo " + speed + " m/s, weapon Velocity " + vel + "% -> " + cfg.muzzleVelocity + " m/s");
             }
-            else logger.Warning(Tag + "could not read InitialSpeed of " + ammo[0] + ", muzzle velocity left unchanged");
+            else { }
         }
 
         // The caliber row is the localisation of the caliber id; without an entry the client prints the id minus "Caliber".
         if (!string.IsNullOrEmpty(cfg.caliberDisplayName))
         {
             try { SetCaliberName(cfg); }
-            catch (Exception e) { logger.Warning(Tag + "could not set caliber display name: " + e.Message); }
+            catch (Exception) { }
         }
     }
 
@@ -220,7 +212,6 @@ public class M98BMod(
         if (global == null)
         {
             var members = string.Join(", ", localeTable.GetType().GetProperties().Select(p => p.Name + ":" + p.PropertyType.Name));
-            logger.Warning(Tag + "LocaleTable.Global not reachable, caliber name not set. Members: " + members);
             return;
         }
         var edit = new LocaleEdit(cfg.ammoCaliber, cfg.caliberDisplayName);
@@ -233,21 +224,20 @@ public class M98BMod(
             var dt = m.GetParameters()[0].ParameterType;
             var inv = dt.GetMethod("Invoke")!;
             var ps = inv.GetParameters();
-            if (ps.Length != 1) { logger.Warning(Tag + "AddTransformer parameter is " + dt + ", not a one-argument delegate"); return; }
+            if (ps.Length != 1) { return; }
             var p = System.Linq.Expressions.Expression.Parameter(ps[0].ParameterType, "d");
             var call = System.Linq.Expressions.Expression.Call(System.Linq.Expressions.Expression.Constant(edit), typeof(LocaleEdit).GetMethod("Apply")!, System.Linq.Expressions.Expression.Convert(p, typeof(object)));
             var del = System.Linq.Expressions.Expression.Lambda(dt, System.Linq.Expressions.Expression.Convert(call, inv.ReturnType), p).Compile();
             m.Invoke(lazy, new object[] { del });
             count++;
         }
-        logger.Info(Tag + "caliber name: " + cfg.ammoCaliber + " -> " + cfg.caliberDisplayName + " (" + count + " locale(s))");
     }
 
     // Same mechanism as SetCaliberName, for any locale key (used for the slot titles of mod_ghillie and mod_ghillie_scope).
     private void SetLocale(string key, string value)
     {
         var global = localeTable.GetType().GetProperty("Global")?.GetValue(localeTable) as System.Collections.IDictionary;
-        if (global == null) { logger.Warning(Tag + "LocaleTable.Global not reachable, locale '" + key + "' not set"); return; }
+        if (global == null) { return; }
         var edit = new LocaleEdit(key, value);
         var count = 0;
         foreach (System.Collections.DictionaryEntry de in global)
@@ -265,7 +255,6 @@ public class M98BMod(
             m.Invoke(lazy, new object[] { del });
             count++;
         }
-        logger.Info(Tag + "locale " + key + " = " + value + " (" + count + " locale(s))");
     }
 
     // The ghillie items are clones of a rail mount: strip its slots and stats so each is just a 1x1 chip that sits in mod_ghillie / mod_ghillie_scope.
@@ -276,7 +265,7 @@ public class M98BMod(
         foreach (var id in cfg.chips)
         {
             if (!Get(id, out var chip) || chip.Properties == null)
-            { logger.Info(Tag + "ghillie item " + id + " not installed (optional/ghillie pack), skipped"); continue; }
+            { continue; }
             chip.Properties.Slots = new List<Slot>();
             SetNum(chip.Properties, "Width", 1);
             SetNum(chip.Properties, "Height", 1);
@@ -287,7 +276,6 @@ public class M98BMod(
             SetNum(chip.Properties, "ExtraSizeRight", 0);
             SetNum(chip.Properties, "ExtraSizeUp", 0);
             SetNum(chip.Properties, "ExtraSizeDown", 0);
-            logger.Info(Tag + "ghillie item " + id + " ready");
             made++;
         }
         if (made > 0)
@@ -297,7 +285,7 @@ public class M98BMod(
                 SetLocale("mod_ghillie", "Ghillie");
                 SetLocale("mod_ghillie_scope", "Ghillie scope cover");
             }
-            catch (Exception e) { logger.Warning(Tag + "could not set slot titles for the ghillie slots: " + e.Message); }
+            catch (Exception) { }
         }
     }
 
@@ -308,9 +296,8 @@ public class M98BMod(
         foreach (var a in cfg.ammoTpls)
         {
             if (Get(a, out _)) ammo.Add(new MongoId(a));
-            else logger.Warning(Tag + "ammo tpl not found in database, skipped: " + a + " (check config.json ammoTpls and db/CustomItems/ammo_gol.json)");
+            else { }
         }
-        logger.Info(Tag + "ammo types in use: " + string.Join(", ", ammo.Select(x => x.ToString())));
         var mags = cfg.magazines.Where(m => Get(m, out _)).Select(m => new MongoId(m)).ToList();
 
         // A real magazine that takes .338 / 7.62 ammo, used as a source for the Cartridges slot when the cloned item has none.
@@ -322,19 +309,18 @@ public class M98BMod(
             var it = kv.Value;
             if (it == null || ours.Contains(kv.Key) || !it.Parent.Equals(magParent)) continue;
             var f0 = it.Properties?.Cartridges?.FirstOrDefault()?.Properties?.Filters?.FirstOrDefault()?.Filter;
-            if (f0 != null && f0.Any()) { donorMag = it; logger.Info(Tag + "donor magazine for Cartridges: " + kv.Key + " (" + it.Name + ")"); break; }
+            if (f0 != null && f0.Any()) { donorMag = it; break; }
         }
 
         foreach (var m in cfg.magazines)
         {
-            if (!Get(m, out var mag)) { logger.Error(Tag + "magazine " + m + " was not created. Is the clone id in db/CustomItems/mag_gol.json valid?"); continue; }
+            if (!Get(m, out var mag)) { continue; }
             if (mag.Properties == null) continue;
 
             var hasCart = mag.Properties.Cartridges != null && mag.Properties.Cartridges.Any();
             if (!hasCart)
             {
-                if (donorMag?.Properties?.Cartridges == null) { logger.Error(Tag + "magazine " + m + " has no Cartridges slot and no donor magazine was found."); continue; }
-                logger.Warning(Tag + "magazine " + m + " had no Cartridges slot; copying it from the donor magazine");
+                if (donorMag?.Properties?.Cartridges == null) { continue; }
                 var copy = cloner.Clone(donorMag.Properties.Cartridges)!;
                 foreach (var slot in copy) { slot.Id = new MongoId(); slot.Parent = new MongoId(m); }
                 mag.Properties.Cartridges = copy;
@@ -358,21 +344,19 @@ public class M98BMod(
             Fill(mag.Properties.Cartridges, ammo, true);
             if (cfg.magazineCapacity.TryGetValue(m, out var cap))
                 foreach (var slot in mag.Properties.Cartridges!) slot.MaxCount = cap;
-            logger.Info(Tag + "magazine " + m + ": capacity " + (cfg.magazineCapacity.TryGetValue(m, out var c2) ? c2 : -1) + ", ExtraSizeDown " + cfg.magazineExtraSizeDown);
         }
 
         SetupChips(cfg);
 
         foreach (var (id, stats) in cfg.partStats)
         {
-            if (!Get(id, out var part) || part.Properties == null) { logger.Warning(Tag + "partStats: item not found: " + id); continue; }
+            if (!Get(id, out var part) || part.Properties == null) { continue; }
             foreach (var (name, value) in stats) SetNum(part.Properties, name, value);
-            logger.Info(Tag + "stats " + id + ": " + string.Join(", ", stats.Select(s => s.Key + " " + s.Value)));
         }
 
         foreach (var w in cfg.weapons)
         {
-            if (!Get(w, out var gun)) { logger.Error(Tag + "weapon " + w + " was not created. Is itemTplToClone valid?"); continue; }
+            if (!Get(w, out var gun)) { continue; }
             var p = gun.Properties!;
 
             // drop slots that are baked into the M98B model (inherited from the DVL-10 clone)
@@ -380,7 +364,6 @@ public class M98BMod(
             {
                 var before = p.Slots.Count();
                 p.Slots = p.Slots.Where(sl => !cfg.removeSlots.Contains(sl.Name)).ToList();
-                logger.Info(Tag + "weapon " + w + ": removed " + (before - p.Slots.Count()) + " slot(s) (" + string.Join(", ", cfg.removeSlots) + ")");
             }
             if (cfg.disableFolding) DisableFolding(p);
             SetNum(p, "Width", cfg.weaponWidth);
@@ -392,8 +375,6 @@ public class M98BMod(
             foreach (var slot in p.Slots ?? Enumerable.Empty<Slot>())
                 if (slot.Name == "mod_magazine") Fill(new[] { slot }, mags, true);
 
-            logger.Info(Tag + "weapon " + w + " set to " + cfg.ammoCaliber + ", " + mags.Count + " magazine(s), " + (p.Slots?.Count() ?? 0) + " slot(s) left: " +
-                        string.Join(", ", (p.Slots ?? Enumerable.Empty<Slot>()).Select(s => s.Name)));
         }
     }
 
@@ -433,7 +414,7 @@ public class M98BMod(
             if (found.ContainsKey(id)) continue;
             try { var tr = tradersTable.GetTrader(new MongoId(id)); if (tr != null) found[id] = tr; } catch { }
         }
-        if (found.Count == 0) logger.Warning(Tag + "no traders found. TradersTable members: " + string.Join(", ", members));
+        if (found.Count == 0) { }
         return found;
     }
 
@@ -456,7 +437,6 @@ public class M98BMod(
             var name = Prop(Prop(trader, "Base"), "Nickname")?.ToString() ?? id;
             if (!cur.Equals("RUB", StringComparison.OrdinalIgnoreCase) && !cur.Contains("rouble", StringComparison.OrdinalIgnoreCase))
             {
-                logger.Info(Tag + "skipped " + name + " (currency '" + cur + "')");
                 continue;
             }
             var tm = cfg.traderMultipliers.TryGetValue(id, out var m) ? m : 1.0;
@@ -488,7 +468,6 @@ public class M98BMod(
                 if (Get(kv.Key, out _)) { AddOffer(trader, kv.Key, 2, kv.Value); n++; }
             foreach (var kv in cfg.partPrices)
                 if (Get(kv.Key, out _)) { AddOffer(trader, kv.Key, 2, kv.Value); n++; }
-            logger.Info(Tag + "added " + n + " offer(s) to " + name + " (" + id + ", rifle price x" + tm + ")");
         }
     }
 
@@ -508,10 +487,10 @@ public class M98BMod(
         var bySlot = new Dictionary<string, MongoId>();
         foreach (var part in def.items)
         {
-            if (!Get(part.tpl, out _)) { logger.Warning(Tag + "preset '" + def.name + "': item " + part.tpl + " (" + part.slot + ") not in database, skipped"); continue; }
+            if (!Get(part.tpl, out _)) { continue; }
             var parent = rootId;
             if (!string.IsNullOrEmpty(part.parentSlot) && !bySlot.TryGetValue(part.parentSlot, out parent))
-            { logger.Warning(Tag + "preset '" + def.name + "': parent slot " + part.parentSlot + " not found for " + part.slot + ", skipped"); continue; }
+            { continue; }
             var id = new MongoId();
             items.Add(new Item { Id = id, Template = new MongoId(part.tpl), ParentId = parent.ToString(), SlotId = part.slot });
             bySlot.TryAdd(part.slot, id); // first part in a slot name wins (a scope can itself carry a mod_scope)
@@ -542,19 +521,17 @@ public class M98BMod(
             if (h.GetType().GetProperty("ItemPresets")?.GetValue(h) is System.Collections.IDictionary d) { dict = d; break; }
         if (dict == null)
         {
-            logger.Warning(Tag + "globals ItemPresets not reachable, presets not registered. GlobalTable members: " +
-                           string.Join(", ", globalTable.GetType().GetProperties().Select(p => p.Name + ":" + p.PropertyType.Name)));
             return;
         }
         var valueType = dict.GetType().GetGenericArguments().LastOrDefault();
-        if (valueType == null) { logger.Warning(Tag + "ItemPresets is not a generic dictionary, presets not registered"); return; }
+        if (valueType == null) { return; }
 
         foreach (var def in cfg.presets)
         {
             var weapon = string.IsNullOrEmpty(def.weapon) ? cfg.weapons.FirstOrDefault() : def.weapon;
-            if (weapon == null || !Get(weapon, out _)) { logger.Warning(Tag + "preset '" + def.name + "': weapon not found, skipped"); continue; }
+            if (weapon == null || !Get(weapon, out _)) { continue; }
             var key = new MongoId(def.id);
-            if (dict.Contains(key)) { logger.Info(Tag + "preset '" + def.name + "' already registered"); continue; }
+            if (dict.Contains(key)) { continue; }
             var items = BuildPresetItems(def, weapon, false, out var rootId);
             var preset = Activator.CreateInstance(valueType)!;
             SetAny(preset, "Id", key);
@@ -565,7 +542,6 @@ public class M98BMod(
             SetAny(preset, "Items", items);
             SetAny(preset, "Encyclopedia", new MongoId(weapon));
             dict.Add(key, preset);
-            logger.Info(Tag + "preset '" + def.name + "' registered (" + items.Count + " items)");
         }
     }
 

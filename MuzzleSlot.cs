@@ -8,8 +8,6 @@ using SPTarkov.Server.Core.Models.Eft.Common.Tables;
 using SPTarkov.Server.Core.Models.Utils;
 using SPTarkov.Server.Core.Models.Spt.Tables;
 using SPTarkov.Server.Core.Utils.Cloners;
-using SPTarkov.Common.Models.Logging;
-
 namespace M98B;
 
 // Adds the "mod_muzzle" slot to the M98B and lets it accept ONLY silencers that fit 7.62x51 / .308, 7.62x54R, .338 and .50 weapons.
@@ -30,7 +28,6 @@ namespace M98B;
 //   "muzzle": { "enabled": true, "slotName": "mod_muzzle", "calibers": [...], "extraItems": [], "excludeItems": [], "excludeNameContains": [...] }
 [Injectable(TypePriority = OnLoadOrder.PostLoad)]
 public class M98BMuzzleSlot(
-    ISptLogger<M98BMuzzleSlot> logger,
     TemplateTable templateTable,
     ICloner cloner) : IOnLoad
 {
@@ -62,7 +59,7 @@ public class M98BMuzzleSlot(
     public Task OnLoadAsync(CancellationToken cancellationToken)
     {
         try { Run(); }
-        catch (Exception e) { logger.Error(Tag + "failed: " + e); }
+        catch (Exception) { }
         return Task.CompletedTask;
     }
 
@@ -70,28 +67,27 @@ public class M98BMuzzleSlot(
     {
         var dir = System.IO.Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)!;
         var cfgPath = System.IO.Path.Combine(dir, "config.json");
-        if (!File.Exists(cfgPath)) { logger.Warning(Tag + "config.json not found, skipped"); return; }
+        if (!File.Exists(cfgPath)) { return; }
 
         var opt = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
         using var doc = JsonDocument.Parse(File.ReadAllText(cfgPath));
         var cfg = doc.RootElement.TryGetProperty("muzzle", out var m)
             ? JsonSerializer.Deserialize<MuzzleCfg>(m.GetRawText(), opt) ?? new MuzzleCfg()
             : new MuzzleCfg();
-        if (!cfg.enabled) { logger.Info(Tag + "disabled in config.json"); return; }
+        if (!cfg.enabled) { return; }
 
         var ourWeapons = new List<string>();
         if (doc.RootElement.TryGetProperty("weapons", out var w))
             foreach (var e in w.EnumerateArray()) { var s = e.GetString(); if (!string.IsNullOrEmpty(s)) ourWeapons.Add(s); }
-        if (ourWeapons.Count == 0) { logger.Warning(Tag + "no weapons in config.json"); return; }
+        if (ourWeapons.Count == 0) { return; }
 
         var ids = BuildSilencerList(cfg);
-        logger.Info(Tag + ids.Count + " silencer(s) allowed in " + cfg.slotName);
-        if (ids.Count == 0) { logger.Warning(Tag + "no silencers found, slot not added"); return; }
+        if (ids.Count == 0) { return; }
 
         foreach (var tpl in ourWeapons)
         {
             if (!templateTable.Items.TryGetValue(new MongoId(tpl), out var gun) || gun?.Properties == null)
-            { logger.Warning(Tag + "weapon " + tpl + " not found"); continue; }
+            { continue; }
             AddOrFillSlot(gun, tpl, cfg.slotName, ids);
         }
     }
@@ -120,7 +116,7 @@ public class M98BMuzzleSlot(
         foreach (var x in cfg.onlyItems)
         {
             if (templateTable.Items.ContainsKey(new MongoId(x))) result.Add(new MongoId(x));
-            else logger.Warning(Tag + "onlyItems id not found in database: " + x);
+            else { }
         }
 
         if (cfg.onlyItems.Count == 0) foreach (var kv in templateTable.Items)
@@ -161,11 +157,10 @@ public class M98BMuzzleSlot(
             }
         }
 
-        logger.Info(Tag + weaponCount + " weapon(s) in calibers [" + string.Join(", ", matchedCalibers) + "]");
         foreach (var c in cfg.calibers)
-            if (!matchedCalibers.Contains(c)) logger.Debug(Tag + "no weapon uses caliber " + c);
+            if (!matchedCalibers.Contains(c)) { }
         if (seenCalibers127.Count > 0)
-            logger.Info(Tag + "12.7mm calibers present in the database: " + string.Join(", ", seenCalibers127) + " (add the .50 one to muzzle.calibers if it is not listed)");
+            { }
 
         // other-caliber suppressors that came in through adapters
         if (cfg.onlyItems.Count == 0) result.RemoveWhere(id =>
@@ -175,7 +170,7 @@ public class M98BMuzzleSlot(
         foreach (var x in cfg.extraItems)
         {
             if (templateTable.Items.ContainsKey(new MongoId(x))) result.Add(new MongoId(x));
-            else logger.Warning(Tag + "extraItems id not found in database: " + x);
+            else { }
         }
         foreach (var x in cfg.excludeItems) result.Remove(new MongoId(x));
 
@@ -194,7 +189,7 @@ public class M98BMuzzleSlot(
         {
             // same trick as the tactical slots in M98BMod: clone a slot the weapon already has and rename it
             var template = list.FirstOrDefault(s => s.Name == "mod_mount") ?? list.FirstOrDefault();
-            if (template == null) { logger.Warning(Tag + "weapon " + gunTpl + " has no slot to clone"); return; }
+            if (template == null) { return; }
             slot = cloner.Clone(template)!;
             slot.GetType().GetProperty("Name")?.GetSetMethod(true)?.Invoke(slot, new object[] { slotName });
             slot.Id = new MongoId();
@@ -204,7 +199,7 @@ public class M98BMuzzleSlot(
         }
 
         var filters = slot.Properties?.Filters?.ToList();
-        if (filters == null || filters.Count == 0) { logger.Warning(Tag + "slot " + slotName + " has no filter object"); return; }
+        if (filters == null || filters.Count == 0) { return; }
         for (var i = 0; i < filters.Count; i++)
         {
             if (filters[i].Filter == null) continue;
@@ -212,6 +207,5 @@ public class M98BMuzzleSlot(
             if (i == 0) foreach (var id in ids) filters[i].Filter!.Add(id);
         }
         p.Slots = list;
-        logger.Info(Tag + "weapon " + gunTpl + ": " + (created ? "added" : "updated") + " slot " + slotName + " (" + ids.Count + " silencers)");
     }
 }

@@ -31,3 +31,4 @@ E:\RANDOM BULL\GAMES\TARKOV MOD\TEST\M98B\bin\Release\net10.0\bundles\mods\m98b_
 E:\RANDOM BULL\GAMES\TARKOV MOD\TEST\M98B\bin\Release\net10.0\bundles\mods\m98b_ghillie_winter.bundle
 E:\RANDOM BULL\GAMES\TARKOV MOD\TEST\M98B\bin\Release\net10.0\db\CustomItems\muzzle_m98b.json
 E:\RANDOM BULL\GAMES\TARKOV MOD\TEST\M98B\bin\Release\net10.0\bundles\mods\m98b_muzzle_brake.bundle
+E:\RANDOM BULL\GAMES\TARKOV MOD\TEST\M98B\obj\release\net10.0\M98B.sourcelink.json

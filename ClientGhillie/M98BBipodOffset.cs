@@ -44,9 +44,8 @@ namespace M98B
             }
 
             var target = AccessTools.Method(typeof(ContainerCollectionView.SlotView), nameof(ContainerCollectionView.SlotView.InsertItem));
-            if (target == null) { log.LogError("ContainerCollectionView.SlotView.InsertItem not found, bipod offset disabled"); return; }
+            if (target == null) { return; }
             new Harmony("com.m98b.bipodoffset").Patch(target, postfix: new HarmonyMethod(typeof(M98BBipodOffset), nameof(Postfix)));
-            log.LogInfo("M98B bipod offset patch installed (F12 > 'Bipod on M98B mount: ...')");
         }
 
         public static void Postfix(ContainerCollectionView.SlotView __instance, Item item)
@@ -76,7 +75,7 @@ namespace M98B
                 if (existing == null) existing = bone.gameObject.AddComponent<BipodOffsetBehaviour>();
                 existing.Init(offset);
             }
-            catch (Exception e) { UnityEngine.Debug.LogError("[M98B bipod] " + e); }
+            catch (Exception) { }
         }
     }
 
